@@ -1,0 +1,156 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class MarksCalculatorApp extends JFrame {
+    private JTextField[] subjectFields;
+    private JLabel resultLabel, gradeLabel, percentageLabel;
+    private JButton calculateButton, resetButton, exitButton;
+    private JPanel mainPanel;
+
+    public MarksCalculatorApp() {
+        setTitle("📘 Marks & Grade Calculator");
+        setSize(700, 500);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        // Gradient background panel
+        mainPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g;
+                GradientPaint gp = new GradientPaint(0, 0, new Color(135, 206, 250), 
+                                                     0, getHeight(), new Color(70, 130, 180));
+                g2d.setPaint(gp);
+                g2d.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
+        mainPanel.setLayout(new BorderLayout());
+
+        // Title
+        JLabel title = new JLabel("🎓 Marks & Grade Calculator 🎓", SwingConstants.CENTER);
+        title.setFont(new Font("Verdana", Font.BOLD, 22));
+        title.setForeground(Color.WHITE);
+        mainPanel.add(title, BorderLayout.NORTH);
+
+        // Center panel for subject inputs
+        JPanel centerPanel = new JPanel(new GridLayout(6, 2, 10, 10));
+        centerPanel.setOpaque(false);
+
+        int subjectCount = 5; // You can change number of subjects here
+        subjectFields = new JTextField[subjectCount];
+
+        for (int i = 0; i < subjectCount; i++) {
+            JLabel label = new JLabel("Subject " + (i + 1) + " Marks (out of 100): ");
+            label.setForeground(Color.WHITE);
+            label.setFont(new Font("Arial", Font.PLAIN, 16));
+            centerPanel.add(label);
+
+            subjectFields[i] = new JTextField();
+            subjectFields[i].setFont(new Font("Arial", Font.PLAIN, 16));
+            centerPanel.add(subjectFields[i]);
+        }
+
+        mainPanel.add(centerPanel, BorderLayout.CENTER);
+
+        // Result area
+        JPanel resultPanel = new JPanel(new GridLayout(3, 1, 10, 10));
+        resultPanel.setOpaque(false);
+
+        resultLabel = new JLabel("Total Marks: ", SwingConstants.CENTER);
+        resultLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        resultLabel.setForeground(Color.YELLOW);
+        resultPanel.add(resultLabel);
+
+        percentageLabel = new JLabel("Average Percentage: ", SwingConstants.CENTER);
+        percentageLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        percentageLabel.setForeground(Color.ORANGE);
+        resultPanel.add(percentageLabel);
+
+        gradeLabel = new JLabel("Grade: ", SwingConstants.CENTER);
+        gradeLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        gradeLabel.setForeground(Color.CYAN);
+        resultPanel.add(gradeLabel);
+
+        mainPanel.add(resultPanel, BorderLayout.SOUTH);
+
+        // Buttons
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+
+        calculateButton = new JButton("Calculate");
+        calculateButton.setBackground(Color.GREEN);
+        calculateButton.setFont(new Font("Arial", Font.BOLD, 14));
+        buttonPanel.add(calculateButton);
+
+        resetButton = new JButton("Reset");
+        resetButton.setBackground(Color.MAGENTA);
+        resetButton.setFont(new Font("Arial", Font.BOLD, 14));
+        buttonPanel.add(resetButton);
+
+        exitButton = new JButton("Exit");
+        exitButton.setBackground(Color.RED);
+        exitButton.setForeground(Color.WHITE);
+        exitButton.setFont(new Font("Arial", Font.BOLD, 14));
+        buttonPanel.add(exitButton);
+
+        mainPanel.add(buttonPanel, BorderLayout.EAST);
+
+        add(mainPanel);
+
+        // Button actions
+        calculateButton.addActionListener(e -> calculateResults());
+        resetButton.addActionListener(e -> resetFields());
+        exitButton.addActionListener(e -> System.exit(0));
+    }
+
+    private void calculateResults() {
+        int totalMarks = 0;
+        int subjects = subjectFields.length;
+
+        for (JTextField field : subjectFields) {
+            try {
+                int marks = Integer.parseInt(field.getText());
+                if (marks < 0 || marks > 100) {
+                    JOptionPane.showMessageDialog(this, "Enter marks between 0 and 100!", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                totalMarks += marks;
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter valid numbers for all subjects!", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        double average = (double) totalMarks / subjects;
+        String grade;
+
+        if (average >= 90) grade = "A+ 🌟";
+        else if (average >= 80) grade = "A ✅";
+        else if (average >= 70) grade = "B 👍";
+        else if (average >= 60) grade = "C 🙂";
+        else if (average >= 50) grade = "D 😐";
+        else grade = "F ❌";
+
+        resultLabel.setText("Total Marks: " + totalMarks);
+        percentageLabel.setText("Average Percentage: " + String.format("%.2f", average) + "%");
+        gradeLabel.setText("Grade: " + grade);
+    }
+
+    private void resetFields() {
+        for (JTextField field : subjectFields) {
+            field.setText("");
+        }
+        resultLabel.setText("Total Marks: ");
+        percentageLabel.setText("Average Percentage: ");
+        gradeLabel.setText("Grade: ");
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            MarksCalculatorApp app = new MarksCalculatorApp();
+            app.setVisible(true);
+        });
+    }
+}
